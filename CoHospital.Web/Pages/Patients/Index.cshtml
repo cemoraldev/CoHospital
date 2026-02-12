@@ -1,0 +1,151 @@
+@page
+@model CoHospital.Web.Pages.Patients.IndexModel
+@{
+    ViewData["Title"] = "Hastalar";
+}
+
+<div class="ch-page-header">
+    <div class="container">
+        <div class="d-flex align-items-center gap-3">
+            <div class="ch-stat-icon teal" style="width:2.75rem;height:2.75rem;font-size:1.2rem;">
+                <i class="bi bi-people-fill"></i>
+            </div>
+            <div>
+                <h2>Hastalar</h2>
+                <div class="ch-subtitle">TC Kimlik No ile arama yapın veya yeni hasta kaydedin</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <div class="row g-4">
+        <!-- Arama -->
+        <div class="col-lg-5">
+            <div class="card ch-card">
+                <div class="card-header">
+                    <i class="bi bi-search"></i> Hasta Ara
+                </div>
+                <div class="card-body">
+                    <div class="ch-search-bar">
+                        <form method="get" class="d-flex gap-2">
+                            <div class="input-group">
+                                <span class="input-group-text bg-white border-end-0"><i class="bi bi-upc-scan"></i></span>
+                                <input name="TcNo" value="@Model.TcNo" class="form-control border-start-0" placeholder="TC Kimlik No (11 hane)" />
+                            </div>
+                            <button class="btn btn-ch-primary" type="submit">
+                                <i class="bi bi-search"></i> Ara
+                            </button>
+                        </form>
+                    </div>
+
+                    @if (!string.IsNullOrWhiteSpace(Model.TcNo) && Model.FoundPatient is null)
+                    {
+                        <div class="ch-alert-warning">
+                            <i class="bi bi-exclamation-triangle me-1"></i>Bu TC Kimlik No ile kayıtlı hasta bulunamadı.
+                        </div>
+                    }
+
+                    @if (Model.FoundPatient is not null)
+                    {
+                        <div class="ch-patient-info">
+                            <div class="d-flex align-items-center gap-2 mb-2">
+                                <div class="ch-stat-icon teal" style="width:2.25rem;height:2.25rem;font-size:1rem;">
+                                    <i class="bi bi-person-fill"></i>
+                                </div>
+                                <div class="fw-bold" style="font-size:1.05rem;">@Model.FoundPatient.FullName</div>
+                            </div>
+                            <div class="row g-2 small">
+                                <div class="col-12">
+                                    <i class="bi bi-fingerprint me-1 text-muted"></i><strong>TC:</strong> @Model.FoundPatient.TcNo
+                                </div>
+                                <div class="col-12">
+                                    <i class="bi bi-telephone me-1 text-muted"></i><strong>Tel:</strong> @Model.FoundPatient.Phone
+                                </div>
+                                <div class="col-12">
+                                    <i class="bi bi-envelope me-1 text-muted"></i><strong>E-posta:</strong> @Model.FoundPatient.Email
+                                </div>
+                                <div class="col-12">
+                                    <i class="bi bi-geo-alt me-1 text-muted"></i><strong>Adres:</strong> @Model.FoundPatient.Address
+                                </div>
+                            </div>
+
+                            <div class="mt-3">
+                                <a class="btn btn-ch-outline btn-sm" asp-page="/Patients/History" asp-route-id="@Model.FoundPatient.Id">
+                                    <i class="bi bi-clock-history me-1"></i>Geçmişi Görüntüle
+                                </a>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Yeni Hasta -->
+        <div class="col-lg-7">
+            <div class="card ch-card">
+                <div class="card-header">
+                    <i class="bi bi-person-plus-fill"></i> Yeni Hasta Kaydı
+                </div>
+                <div class="card-body">
+                    <form method="post" asp-page-handler="Create" class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">TC Kimlik No</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-white"><i class="bi bi-fingerprint"></i></span>
+                                <input class="form-control" asp-for="Create.TcNo" placeholder="11 haneli TC No" />
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Ad Soyad</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-white"><i class="bi bi-person"></i></span>
+                                <input class="form-control" asp-for="Create.FullName" placeholder="Ad ve soyad" />
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label">Doğum Tarihi</label>
+                            <input class="form-control" asp-for="Create.BirthDate" type="date" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Cinsiyet</label>
+                            <select class="form-select" asp-for="Create.Gender">
+                                <option>Male</option>
+                                <option>Female</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Telefon</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-white"><i class="bi bi-telephone"></i></span>
+                                <input class="form-control" asp-for="Create.Phone" placeholder="05xx xxx xx xx" />
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">E-posta</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-white"><i class="bi bi-envelope"></i></span>
+                                <input class="form-control" asp-for="Create.Email" placeholder="ornek@email.com" />
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Adres</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-white"><i class="bi bi-geo-alt"></i></span>
+                                <input class="form-control" asp-for="Create.Address" placeholder="Açık adres" />
+                            </div>
+                        </div>
+
+                        <div class="col-12 d-flex justify-content-end">
+                            <button class="btn btn-ch-primary" type="submit">
+                                <i class="bi bi-check-lg me-1"></i>Kaydet
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

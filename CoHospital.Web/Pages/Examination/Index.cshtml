@@ -1,0 +1,143 @@
+@page
+@model CoHospital.Web.Pages.Examination.IndexModel
+@{
+    ViewData["Title"] = "Muayene";
+}
+
+<div class="ch-page-header">
+    <div class="container">
+        <div class="d-flex align-items-center gap-3">
+            <div class="ch-stat-icon teal" style="width:2.75rem;height:2.75rem;font-size:1.2rem;">
+                <i class="bi bi-clipboard2-pulse-fill"></i>
+            </div>
+            <div>
+                <h2>Muayene</h2>
+                <div class="ch-subtitle">Tıbbi kayıt oluşturun ve reçete yazın — tek ekranda</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <div class="row g-4">
+        <!-- Tıbbi Kayıt -->
+        <div class="col-lg-6">
+            <div class="card ch-card">
+                <div class="card-header">
+                    <i class="bi bi-journal-medical"></i>
+                    <span class="ch-badge ch-badge-teal me-1">1</span> Tıbbi Kayıt
+                </div>
+                <div class="card-body">
+                    <form method="post" asp-page-handler="CreateMedicalRecord" class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label">Bugünün Randevuları</label>
+                            <select class="form-select" asp-for="MedicalRecord.AppointmentId">
+                                <option value="0">— Randevu seçiniz —</option>
+                                @foreach (var a in Model.TodayAppointments)
+                                {
+                                    <option value="@a.Id">
+                                        #@a.Id - @a.AppointmentDate.ToString("HH:mm") | @a.PatientName | @a.DoctorName
+                                    </option>
+                                }
+                            </select>
+                            <div class="form-text">Randevu seçtiğinizde ilişki otomatik kurulur.</div>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label"><i class="bi bi-activity me-1"></i>Tanı</label>
+                            <input class="form-control" asp-for="MedicalRecord.Diagnosis" placeholder="Hastanın tanısını yazınız" />
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label"><i class="bi bi-bandaid me-1"></i>Tedavi Planı</label>
+                            <textarea class="form-control" asp-for="MedicalRecord.TreatmentPlan" rows="3" placeholder="Tedavi planı detaylarını giriniz"></textarea>
+                        </div>
+
+                        <div class="col-12 d-flex justify-content-end">
+                            <button class="btn btn-ch-primary" type="submit">
+                                <i class="bi bi-check-lg me-1"></i>Tıbbi Kaydı Kaydet
+                            </button>
+                        </div>
+                    </form>
+
+                    @if (Model.CreatedMedicalRecordId is not null)
+                    {
+                        <div class="ch-alert-success mt-3">
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="bi bi-check-circle-fill" style="font-size:1.2rem;"></i>
+                                <div>
+                                    <div class="fw-semibold">Tıbbi kayıt başarıyla oluşturuldu!</div>
+                                    <div class="small">Kayıt No: <strong>@Model.CreatedMedicalRecordId</strong></div>
+                                    <div class="small text-muted mt-1">Fatura otomatik oluşturulmuştur, Faturalar sayfasından kontrol edebilirsiniz.</div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Reçete -->
+        <div class="col-lg-6">
+            <div class="card ch-card">
+                <div class="card-header">
+                    <i class="bi bi-prescription2"></i>
+                    <span class="ch-badge ch-badge-teal me-1">2</span> Reçete
+                </div>
+                <div class="card-body">
+
+                    @if (Model.Medicines.Count == 0)
+                    {
+                        <div class="ch-alert-warning">
+                            <i class="bi bi-exclamation-triangle me-1"></i>
+                            Sistemde kayıtlı ilaç bulunamadı. Önce ilaç tanımlaması yapılmalıdır.
+                        </div>
+                    }
+
+                    <form method="post" asp-page-handler="CreatePrescription" class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label">Tıbbi Kayıt No</label>
+                            <input class="form-control" asp-for="Prescription.MedicalRecordId" />
+                            <div class="form-text">Tıbbi kayıt oluşturduktan sonra otomatik dolar.</div>
+                        </div>
+
+                        <div class="col-8">
+                            <label class="form-label"><i class="bi bi-capsule me-1"></i>İlaç</label>
+                            <select class="form-select" asp-for="Prescription.MedicineId">
+                                <option value="0">— İlaç seçiniz —</option>
+                                @foreach (var m in Model.Medicines)
+                                {
+                                    <option value="@m.Id">@m.Name (₺@m.Price.ToString("N2"))</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="col-4">
+                            <label class="form-label">Miktar</label>
+                            <input class="form-control" asp-for="Prescription.Quantity" placeholder="Adet" />
+                        </div>
+
+                        <div class="col-12 d-flex justify-content-end">
+                            <button class="btn btn-ch-success" type="submit">
+                                <i class="bi bi-plus-lg me-1"></i>Reçete Oluştur
+                            </button>
+                        </div>
+                    </form>
+
+                    @if (Model.CreatedPrescriptionId is not null)
+                    {
+                        <div class="ch-alert-success mt-3">
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="bi bi-check-circle-fill" style="font-size:1.2rem;"></i>
+                                <div>
+                                    <div class="fw-semibold">Reçete başarıyla oluşturuldu!</div>
+                                    <div class="small">Reçete No: <strong>@Model.CreatedPrescriptionId</strong></div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

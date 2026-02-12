@@ -1,0 +1,127 @@
+@page
+@model CoHospital.Web.Pages.Patients.HistoryModel
+@{
+    ViewData["Title"] = "Hasta Geçmişi";
+}
+
+<div class="ch-page-header">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center">
+            <div class="d-flex align-items-center gap-3">
+                <div class="ch-stat-icon teal" style="width:2.75rem;height:2.75rem;font-size:1.2rem;">
+                    <i class="bi bi-clock-history"></i>
+                </div>
+                <div>
+                    <h2>Hasta Geçmişi</h2>
+                    <div class="ch-subtitle">Hasta No: <strong>@Model.Id</strong></div>
+                </div>
+            </div>
+            <a class="btn btn-ch-outline btn-sm" asp-page="/Patients/Index">
+                <i class="bi bi-arrow-left me-1"></i>Hastalara Dön
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    @if (Model.History.Count == 0)
+    {
+        <div class="card ch-card">
+            <div class="card-body">
+                <div class="ch-empty">
+                    <i class="bi bi-journal-x"></i>
+                    <div class="fw-semibold mb-1">Kayıt Bulunamadı</div>
+                    <div class="small">Bu hastaya ait tıbbi geçmiş kaydı henüz bulunmuyor.</div>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        @foreach (var r in Model.History)
+        {
+            <div class="ch-timeline-card">
+                <div class="card-header d-flex justify-content-between align-items-center px-3 py-2">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-calendar-event" style="color:var(--ch-primary);"></i>
+                        <span class="fw-semibold">@r.AppointmentDate.ToString("dd.MM.yyyy HH:mm")</span>
+                        <span class="text-muted">—</span>
+                        <span><i class="bi bi-person-badge me-1"></i>@r.DoctorName</span>
+                    </div>
+                    <span class="ch-badge ch-badge-teal">Kayıt #@r.MedicalRecordId</span>
+                </div>
+
+                <div class="card-body p-3">
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <div class="small fw-bold text-uppercase" style="color:var(--ch-primary);letter-spacing:.5px;font-size:.75rem;">
+                                <i class="bi bi-activity me-1"></i>Tanı
+                            </div>
+                            <div class="mt-1">@r.Diagnosis</div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="small fw-bold text-uppercase" style="color:var(--ch-primary);letter-spacing:.5px;font-size:.75rem;">
+                                <i class="bi bi-bandaid me-1"></i>Tedavi Planı
+                            </div>
+                            <div class="mt-1">@r.TreatmentPlan</div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="small fw-bold text-uppercase mb-2" style="color:var(--ch-primary);letter-spacing:.5px;font-size:.75rem;">
+                            <i class="bi bi-prescription2 me-1"></i>Reçeteler
+                        </div>
+
+                        @if (r.Prescriptions is null || r.Prescriptions.Count == 0)
+                        {
+                            <div class="text-muted small"><i class="bi bi-info-circle me-1"></i>Bu kayıt için reçete bulunmuyor.</div>
+                        }
+                        else
+                        {
+                            @foreach (var p in r.Prescriptions)
+                            {
+                                <div class="ch-presc-card">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <div class="fw-semibold small">
+                                            <i class="bi bi-file-earmark-medical me-1"></i>Reçete #@p.PrescriptionId
+                                        </div>
+                                        <div class="text-muted small">
+                                            <i class="bi bi-clock me-1"></i>@p.PrescribedAt.ToString("dd.MM.yyyy HH:mm")
+                                        </div>
+                                    </div>
+
+                                    @if (p.Medicines is null || p.Medicines.Count == 0)
+                                    {
+                                        <div class="text-muted small">İlaç bilgisi yok.</div>
+                                    }
+                                    else
+                                    {
+                                        <div class="table-responsive">
+                                            <table class="table ch-table mb-0">
+                                                <thead>
+                                                    <tr>
+                                                        <th><i class="bi bi-capsule me-1"></i>İlaç</th>
+                                                        <th style="width:120px;">Miktar</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @foreach (var m in p.Medicines)
+                                                    {
+                                                        <tr>
+                                                            <td>@m.MedicineName</td>
+                                                            <td><span class="ch-badge ch-badge-teal">@m.Quantity</span></td>
+                                                        </tr>
+                                                    }
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    }
+                                </div>
+                            }
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    }
+</div>

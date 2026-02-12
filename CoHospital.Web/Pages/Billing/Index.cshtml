@@ -1,0 +1,95 @@
+@page
+@model CoHospital.Web.Pages.Billing.IndexModel
+@{
+    ViewData["Title"] = "Faturalar";
+}
+
+<div class="ch-page-header">
+    <div class="container">
+        <div class="d-flex align-items-center gap-3">
+            <div class="ch-stat-icon amber" style="width:2.75rem;height:2.75rem;font-size:1.2rem;">
+                <i class="bi bi-receipt-cutoff"></i>
+            </div>
+            <div>
+                <h2>Faturalar</h2>
+                <div class="ch-subtitle">Bekleyen faturaları görüntüleyin ve ödeme işlemlerini yönetin</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <!-- Özet Kartlar -->
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-lg-4">
+            <div class="ch-stat-card">
+                <div class="ch-stat-icon amber"><i class="bi bi-hourglass-split"></i></div>
+                <div>
+                    <div class="ch-stat-value">@Model.PendingBills.Count</div>
+                    <div class="ch-stat-label">Bekleyen Fatura</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-4">
+            <div class="ch-stat-card">
+                <div class="ch-stat-icon rose"><i class="bi bi-currency-exchange"></i></div>
+                <div>
+                    <div class="ch-stat-value">₺@Model.PendingBills.Sum(b => b.TotalAmount).ToString("N2")</div>
+                    <div class="ch-stat-label">Toplam Tutar</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fatura Tablosu -->
+    <div class="card ch-card">
+        <div class="card-header">
+            <i class="bi bi-table"></i> Bekleyen Faturalar
+        </div>
+        <div class="card-body">
+            @if (Model.PendingBills.Count == 0)
+            {
+                <div class="ch-empty">
+                    <i class="bi bi-check-circle"></i>
+                    <div class="fw-semibold mb-1">Harika!</div>
+                    <div class="small">Şu an bekleyen fatura bulunmuyor.</div>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table ch-table mb-0">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th><i class="bi bi-calendar-check me-1"></i>Randevu No</th>
+                                <th><i class="bi bi-cash-stack me-1"></i>Tutar</th>
+                                <th><i class="bi bi-info-circle me-1"></i>Durum</th>
+                                <th style="width:140px;"></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var b in Model.PendingBills)
+                            {
+                                <tr>
+                                    <td class="fw-semibold">@b.Id</td>
+                                    <td>@b.AppointmentId</td>
+                                    <td class="fw-semibold">₺@b.TotalAmount.ToString("N2")</td>
+                                    <td><span class="ch-badge ch-badge-amber">@b.PaymentStatus</span></td>
+                                    <td class="text-end">
+                                        <form method="post" asp-page-handler="Pay" asp-route-id="@b.Id"
+                                              onsubmit="return confirm('Bu fatura ödendi olarak işaretlenecek. Onaylıyor musunuz?');">
+                                            <button class="btn btn-ch-success btn-sm" type="submit">
+                                                <i class="bi bi-check2-circle me-1"></i>Ödendi
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

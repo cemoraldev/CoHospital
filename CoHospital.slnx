@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="CoHospital.API/CoHospital.API.csproj" />
+  <Project Path="CoHospital.Application/CoHospital.Application.csproj" />
+  <Project Path="CoHospital.Domain/CoHospital.Domain.csproj" />
+  <Project Path="CoHospital.Infrastructure/CoHospital.Infrastructure.csproj" />
+  <Project Path="CoHospital.Web/CoHospital.Web.csproj" Id="4e59df62-1c7d-497e-b148-3854bf6199ea" />
+</Solution>

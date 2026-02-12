@@ -1,0 +1,156 @@
+@page
+@model CoHospital.Web.Pages.Appointments.IndexModel
+@{
+    ViewData["Title"] = "Randevular";
+}
+
+<div class="ch-page-header">
+    <div class="container">
+        <div class="d-flex align-items-center gap-3">
+            <div class="ch-stat-icon teal" style="width:2.75rem;height:2.75rem;font-size:1.2rem;">
+                <i class="bi bi-calendar-check-fill"></i>
+            </div>
+            <div>
+                <h2>Randevular</h2>
+                <div class="ch-subtitle">Yeni randevu oluşturun, mevcut randevuları görüntüleyin veya iptal edin</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <div class="row g-4">
+        <!-- Yeni Randevu -->
+        <div class="col-lg-5">
+            <div class="card ch-card">
+                <div class="card-header">
+                    <i class="bi bi-calendar-plus"></i> Yeni Randevu
+                </div>
+                <div class="card-body">
+
+                    <div class="ch-search-bar">
+                        <div class="small fw-semibold mb-2"><i class="bi bi-person-bounding-box me-1"></i>Hasta Bul</div>
+                        <form method="get" class="d-flex gap-2">
+                            <div class="input-group">
+                                <span class="input-group-text bg-white border-end-0"><i class="bi bi-upc-scan"></i></span>
+                                <input name="PatientTcNo" value="@Model.PatientTcNo" class="form-control border-start-0" placeholder="Hasta TC Kimlik No" />
+                            </div>
+                            <button class="btn btn-ch-outline" type="submit">
+                                <i class="bi bi-search"></i>
+                            </button>
+                        </form>
+                    </div>
+
+                    @if (!string.IsNullOrWhiteSpace(Model.PatientTcNo) && Model.PatientFound is null)
+                    {
+                        <div class="ch-alert-warning mb-3">
+                            <i class="bi bi-exclamation-triangle me-1"></i>Hasta bulunamadı.
+                        </div>
+                    }
+
+                    @if (Model.PatientFound is not null)
+                    {
+                        <div class="ch-patient-info mb-3">
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="ch-stat-icon teal" style="width:2rem;height:2rem;font-size:.9rem;">
+                                    <i class="bi bi-person-check-fill"></i>
+                                </div>
+                                <div>
+                                    <div class="fw-bold">@Model.PatientFound.FullName</div>
+                                    <div class="small text-muted">Hasta No: @Model.PatientFound.Id</div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+
+                    <form method="post" asp-page-handler="Create" class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label">Hasta No</label>
+                            <input class="form-control" asp-for="Create.PatientId" />
+                            <div class="form-text">TC ile hasta bulduğunuzda otomatik dolar.</div>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label">Doktor</label>
+                            <select class="form-select" asp-for="Create.DoctorId">
+                                <option value="0">— Doktor seçiniz —</option>
+                                @foreach (var d in Model.Doctors)
+                                {
+                                    <option value="@d.Id">@d.FullName (@d.DepartmentName)</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label">Randevu Tarihi ve Saati</label>
+                            <input class="form-control" asp-for="Create.AppointmentDate" type="datetime-local"
+                                   value="@Model.Create.AppointmentDate.ToString("yyyy-MM-ddTHH:mm")" />
+                        </div>
+
+                        <div class="col-12 d-flex justify-content-end">
+                            <button class="btn btn-ch-primary" type="submit">
+                                <i class="bi bi-check-lg me-1"></i>Oluştur
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="form-text mt-2">
+                        <i class="bi bi-info-circle me-1"></i>Aynı doktora aynı saatte çakışan randevu varsa hata alırsınız.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bugünün Randevuları -->
+        <div class="col-lg-7">
+            <div class="card ch-card">
+                <div class="card-header">
+                    <i class="bi bi-calendar-day"></i> Bugünün Randevuları
+                </div>
+                <div class="card-body">
+                    @if (Model.TodayAppointments.Count == 0)
+                    {
+                        <div class="ch-empty">
+                            <i class="bi bi-calendar-x"></i>
+                            <div class="fw-semibold mb-1">Randevu Yok</div>
+                            <div class="small">Bugün için kayıtlı randevu bulunmuyor.</div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table ch-table mb-0">
+                                <thead>
+                                    <tr>
+                                        <th><i class="bi bi-clock me-1"></i>Saat</th>
+                                        <th><i class="bi bi-person me-1"></i>Hasta</th>
+                                        <th><i class="bi bi-person-badge me-1"></i>Doktor</th>
+                                        <th style="width:100px;"></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var a in Model.TodayAppointments)
+                                    {
+                                        <tr>
+                                            <td><span class="fw-semibold">@a.AppointmentDate.ToString("HH:mm")</span></td>
+                                            <td>@a.PatientName</td>
+                                            <td>@a.DoctorName</td>
+                                            <td class="text-end">
+                                                <form method="post" asp-page-handler="Cancel" asp-route-id="@a.Id"
+                                                      onsubmit="return confirm('Bu randevuyu iptal etmek istediğinize emin misiniz?');">
+                                                    <button class="btn btn-ch-danger btn-sm" type="submit">
+                                                        <i class="bi bi-x-lg me-1"></i>İptal
+                                                    </button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

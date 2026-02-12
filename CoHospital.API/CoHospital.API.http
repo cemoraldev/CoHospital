@@ -1,0 +1,6 @@
+@CoHospital.API_HostAddress = http://localhost:5134
+
+GET {{CoHospital.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
